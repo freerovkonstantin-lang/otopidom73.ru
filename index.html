@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Отопи Дом 73 — Отопление, тёплый пол и водоснабжение в Ульяновске</title>
+  <meta name="description" content="Монтаж отопления, котельных, водяного тёплого пола и водоснабжения в Ульяновске и области. Все работы по записи, стоимость услуги договорная." />
+  <link rel="icon" type="image/jpeg" href="images/avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0F14;
+      --bg-elev: #121821;
+      --bg-card: #151D28;
+      --bg-card-hover: #1A2432;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F3F6FA;
+      --muted: #9AA7B8;
+      --fire: #FF6B2B;
+      --fire-glow: rgba(255, 107, 43, 0.28);
+      --water: #2EC4FF;
+      --water-glow: rgba(46, 196, 255, 0.24);
+      --success: #22C55E;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --container: 1200px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button, input, textarea { font-family: inherit; }
+
+    /* Background Canvas & Ambient Glows */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+    }
+    .ambient-orb.fire {
+      width: 460px;
+      height: 460px;
+      background: var(--fire);
+      top: -140px;
+      left: -120px;
+    }
+    .ambient-orb.water {
+      width: 480px;
+      height: 480px;
+      background: var(--water);
+      bottom: -160px;
+      right: -120px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 20, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 76px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #10161F;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(255, 107, 43, 0.16);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .nav a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav a:hover { color: var(--text); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #FF6B2B 0%, #FF4D1A 100%);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(255, 107, 43, 0.34);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(255, 107, 43, 0.46);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
+    }
+    .btn-vk {
+      background: rgba(46, 196, 255, 0.12);
+      border-color: rgba(46, 196, 255, 0.35);
+      color: #7CE0FF;
+    }
+    .btn-vk:hover {
+      background: rgba(46, 196, 255, 0.2);
+      border-color: var(--water);
+      transform: translateY(-2px);
+    }
+
+    .burger {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 76px 0 0 0;
+      background: rgba(11, 15, 20, 0.97);
+      backdrop-filter: blur(20px);
+      z-index: 49;
+      padding: 28px 20px;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a.nav-link {
+      font-size: 18px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    /* Animated SVG Logo Keyframes */
+    .svg-flame {
+      transform-origin: 20px 34px;
+      animation: flamePulse 2.6s ease-in-out infinite;
+    }
+    .svg-wave {
+      animation: waveFloat 3.2s ease-in-out infinite;
+    }
+    @keyframes flamePulse {
+      0%, 100% { transform: scale(1) translateY(0); opacity: 0.95; }
+      50% { transform: scale(1.06) translateY(-1.2px); opacity: 1; }
+    }
+    @keyframes waveFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.5px); }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 72px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 107, 43, 0.12);
+      border: 1px solid rgba(255, 107, 43, 0.3);
+      color: #FF9C70;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--fire);
+      box-shadow: 0 0 0 0 rgba(255, 107, 43, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(255, 107, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0); }
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 4.6vw, 54px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(95deg, #FF7A3D 0%, #FFB067 45%, #2EC4FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 580px;
+      margin-bottom: 28px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .hero-badges {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .mini-stat {
+      background: rgba(21, 29, 40, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .mini-stat strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .mini-stat span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Hero Collage Showcase */
+    .hero-showcase {
+      position: relative;
+      background: linear-gradient(180deg, rgba(21, 29, 40, 0.9), rgba(14, 19, 27, 0.92));
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .showcase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .showcase-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .showcase-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 107, 43, 0.6);
+    }
+    .showcase-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(46, 196, 255, 0.12);
+      border: 1px solid rgba(46, 196, 255, 0.3);
+      color: #8BE4FF;
+    }
+    .showcase-mosaic {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-rows: 175px 175px;
+      gap: 10px;
+    }
+    .mosaic-item {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .mosaic-item.tall { grid-row: 1 / 3; }
+    .mosaic-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .mosaic-item:hover img { transform: scale(1.06); }
+    .mosaic-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 22px 12px 10px;
+      background: linear-gradient(180deg, transparent, rgba(7, 10, 14, 0.88));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Sections */
+    section {
+      padding: 76px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--fire);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: clamp(26px, 3.4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .section-lead {
+      color: var(--muted);
+      max-width: 580px;
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .pill.active {
+      background: linear-gradient(135deg, rgba(255, 107, 43, 0.22), rgba(46, 196, 255, 0.16));
+      border-color: rgba(255, 107, 43, 0.55);
+      color: #fff;
+    }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 107, 43, 0.42);
+      background: var(--bg-card-hover);
+    }
+    .service-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .service-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 107, 43, 0.12);
+      border: 1px solid rgba(255, 107, 43, 0.28);
+      color: var(--fire);
+    }
+    .service-icon.water {
+      background: rgba(46, 196, 255, 0.12);
+      border-color: rgba(46, 196, 255, 0.28);
+      color: var(--water);
+    }
+    .service-cat {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .service-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .service-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .service-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .service-terms {
+      font-size: 12px;
+      font-weight: 700;
+      color: #CBD5E1;
+      line-height: 1.3;
+    }
+    .service-terms span {
+      display: block;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .btn-sm {
+      padding: 9px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* Portfolio Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-tab {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-tab.active {
+      background: var(--fire);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 107, 43, 0.35);
+    }
+
+    /* Portfolio Grid */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .work-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(46, 196, 255, 0.42);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+    .work-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #0D1219;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .work-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s ease;
+    }
+    .work-card:hover .work-media img { transform: scale(1.06); }
+
+    .work-num {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(11, 15, 20, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .work-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 107, 43, 0.88);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .work-zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(11, 15, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      opacity: 0.9;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .work-card:hover .work-zoom {
+      background: var(--fire);
+      border-color: var(--fire);
+      transform: scale(1.06);
+    }
+
+    /* Special Video Card (Work #3) */
+    .work-video-cover {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background:
+        radial-gradient(circle at 28% 26%, rgba(255, 107, 43, 0.28), transparent 55%),
+        radial-gradient(circle at 78% 76%, rgba(46, 196, 255, 0.24), transparent 55%),
+        linear-gradient(145deg, #101824 0%, #0A0E14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .video-play-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF6B2B, #FF4D1A);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 0 rgba(255, 107, 43, 0.55);
+      animation: pulseRing 2.2s infinite;
+      transition: transform 0.25s ease;
+    }
+    .work-card:hover .video-play-btn { transform: scale(1.08); }
+    .video-cover-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #E2E8F0;
+    }
+    .video-cover-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .work-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+    .work-body h3 {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .work-body p {
+      font-size: 13.5px;
+      color: var(--muted);
+      flex: 1;
+    }
+    .work-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Live VK Feed Tab */
+    .vk-feed-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: none;
+    }
+    .vk-feed-box.active { display: block; }
+    .vk-feed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    #vk_groups_widget {
+      min-height: 420px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Process */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      position: relative;
+    }
+    .step-num {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #FF6B2B, #2EC4FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .step-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .step-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Booking Section */
+    .booking-wrap {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 28px;
+      background: linear-gradient(160deg, rgba(21, 29, 40, 0.96), rgba(13, 18, 25, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+    }
+    .booking-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .booking-points {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .booking-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: #D7E0EB;
+    }
+    .point-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: rgba(255, 107, 43, 0.14);
+      border: 1px solid rgba(255, 107, 43, 0.35);
+      color: var(--fire);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+    .direct-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .direct-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .direct-row span { color: var(--muted); }
+    .direct-row a { font-weight: 700; color: var(--text); }
+    .direct-row a:hover { color: var(--water); }
+
+    /* Form */
+    .booking-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #D7E0EB;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: #0D1219;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--water);
+      box-shadow: 0 0 0 3px rgba(46, 196, 255, 0.16);
+    }
+
+    .channel-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .channel-option {
+      position: relative;
+    }
+    .channel-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .channel-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      background: #0D1219;
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .channel-option input:checked + span {
+      background: rgba(46, 196, 255, 0.14);
+      border-color: var(--water);
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(46, 196, 255, 0.18);
+    }
+
+    .form-note {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 46px;
+      position: relative;
+      z-index: 2;
+      background: rgba(9, 12, 16, 0.86);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Modal & Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.86);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .lightbox-card {
+      max-width: 920px;
+      padding: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+    }
+    .lightbox-img-wrap {
+      background: #070A0F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 82vh;
+      min-height: 360px;
+    }
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+    }
+    .lightbox-info {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(11, 15, 20, 0.8);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 5;
+    }
+    .modal-close:hover { background: var(--fire); border-color: var(--fire); }
+
+    .payload-preview {
+      background: #0B0F14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      color: #E2E8F0;
+      margin: 14px 0 18px;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-grid, .booking-wrap { grid-template-columns: 1fr; }
+      .services-grid, .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .lightbox-card { grid-template-columns: 1fr; }
+      .lightbox-img-wrap { max-height: 54vh; min-height: 240px; }
+    }
+    @media (max-width: 768px) {
+      .nav, .header-actions .btn-vk { display: none; }
+      .burger { display: inline-flex; }
+      .hero { padding: 42px 0 54px; }
+      .hero-badges { grid-template-columns: 1fr; }
+      .showcase-mosaic { grid-template-rows: 145px 145px; }
+      .services-grid, .portfolio-grid, .steps-grid { grid-template-columns: 1fr; }
+      .booking-wrap { padding: 22px; }
+      .form-row, .channel-group { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-orb fire" aria-hidden="true"></div>
+  <div class="ambient-orb water" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+            <path d="M6 23L24 8L42 23" stroke="#F3F6FA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 14V10H38V17" stroke="#F3F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="svg-flame" d="M21 38C15.5 38 12.5 33.8 12.5 29.2C12.5 24.5 16.5 21 19.6 16.5C21.8 19.7 24.8 22.8 24.8 27.6C24.8 32.8 22.9 38 21 38Z" fill="#FF6B2B"/>
+            <path class="svg-wave" d="M20 36.8C24.8 39.2 33 38.2 36.2 31.8C38.6 26.8 35.8 20.6 29.6 20.8C26.2 21 24.4 23.6 25.4 26.5C26.1 28.5 28.8 29 29.7 27.5C30.8 29.9 28.7 33.8 24.2 34.4C22.4 34.6 21 35.4 20 36.8Z" fill="#2EC4FF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ОТОПИ ДОМ 73</div>
+          <div class="brand-sub">Ульяновск и область</div>
+        </div>
+      </a>
+
+      <nav class="nav">
+        <a href="#services">Направления</a>
+        <a href="#portfolio">Портфолио</a>
+        <a href="#process">Как работаем</a>
+        <a href="#booking">Запись</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener" class="btn btn-vk btn-sm">Группа ВК</a>
+        <a href="#booking" class="btn btn-primary btn-sm">Записаться</a>
+        <button class="burger" id="burgerBtn" aria-label="Открыть меню">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="17" x2="21" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#services" class="nav-link">Направления работ</a>
+    <a href="#portfolio" class="nav-link">Портфолио</a>
+    <a href="#process" class="nav-link">Как мы работаем</a>
+    <a href="#booking" class="nav-link">Запись на расчёт</a>
+    <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener" class="btn btn-vk">Перейти в группу ВК</a>
+    <a href="#booking" class="btn btn-primary">Оставить заявку</a>
+  </div>
+
+  <!-- Hero -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="eyebrow">
+            <span class="dot-pulse"></span>
+            Инженерные системы • Ульяновск и область
+          </div>
+          <h1>
+            Надёжное <span class="gradient-text">отопление, тёплый пол и водоснабжение</span> под ключ
+          </h1>
+          <p class="hero-desc">
+            Проектируем и аккуратно монтируем котельные, водяной тёплый пол, узлы ввода воды, радиаторы и внутрипольные конвекторы. Работаем по записи — стоимость услуги договорная, рассчитывается индивидуально под ваш объект.
+          </p>
+          <div class="hero-cta">
+            <a href="#booking" class="btn btn-primary">Записаться на расчёт</a>
+            <a href="#portfolio" class="btn btn-secondary">Смотреть работы</a>
+            <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener" class="btn btn-vk">Мы в ВК</a>
+          </div>
+          <div class="hero-badges">
+            <div class="mini-stat">
+              <strong>По записи</strong>
+              <span>Удобное время осмотра и монтажа</span>
+            </div>
+            <div class="mini-stat">
+              <strong>Договорная</strong>
+              <span>Индивидуальный расчёт под объект</span>
+            </div>
+            <div class="mini-stat">
+              <strong>Реальные фото</strong>
+              <span>Примеры наших работ из группы ВК</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase reveal">
+          <div class="showcase-head">
+            <div class="showcase-brand">
+              <img src="images/avatar.jpg" alt="Отопи Дом 73" class="showcase-avatar" />
+              <div>
+                <div style="font-weight:800; font-size:14px;">Отопи Дом 73</div>
+                <div style="font-size:12px; color:var(--muted);">vk.ru/otopi.dom73</div>
+              </div>
+            </div>
+            <span class="showcase-tag">Реальные объекты</span>
+          </div>
+          <div class="showcase-mosaic">
+            <div class="mosaic-item tall" onclick="openLightboxById(1)">
+              <img src="images/work-01.jpg" alt="Обвязка газового котла BAXI" />
+              <div class="mosaic-cap">Обвязка котла BAXI</div>
+            </div>
+            <div class="mosaic-item" onclick="openLightboxById(2)">
+              <img src="images/work-02.jpg" alt="Водяной тёплый пол" />
+              <div class="mosaic-cap">Водяной тёплый пол</div>
+            </div>
+            <div class="mosaic-item" onclick="openLightboxById(4)">
+              <img src="images/work-04.jpg" alt="Коллекторный узел ввода воды" />
+              <div class="mosaic-cap">Узел ввода воды</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services / Shop -->
+    <section id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Каталог направлений</div>
+            <h2 class="section-title">Инженерные работы под ключ</h2>
+            <p class="section-lead">
+              Каждый дом и санузел уникальны — подбираем оборудование и схему разводки под ваши задачи. Все работы выполняются по записи, стоимость услуги договорная.
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar reveal" id="serviceFilters">
+          <button class="pill active" data-filter="all">Все направления</button>
+          <button class="pill" data-filter="heat">Тепло</button>
+          <button class="pill" data-filter="water">Вода</button>
+          <button class="pill" data-filter="eng">Инженерия</button>
+        </div>
+
+        <div class="services-grid" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Портфолио</div>
+            <h2 class="section-title">Наши выполненные работы</h2>
+            <p class="section-lead">
+              Реальные объекты нашей команды из группы ВКонтакте — котельные, тёплые полы, узлы водоснабжения и сдача объекта на видео.
+            </p>
+          </div>
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" data-mode="works">Примеры работ</button>
+            <button class="mode-tab" data-mode="vkfeed">Живая лента ВК</button>
+          </div>
+        </div>
+
+        <div id="portfolioWorksPane">
+          <div class="filter-bar reveal" id="portfolioFilters">
+            <button class="pill active" data-cat="all">Примеры работ</button>
+            <button class="pill" data-cat="boiler">Котельные и котлы</button>
+            <button class="pill" data-cat="floor">Тёплый пол</button>
+            <button class="pill" data-cat="water">Водоснабжение</button>
+            <button class="pill" data-cat="heating">Отопление и видео</button>
+          </div>
+
+          <div class="portfolio-grid" id="portfolioGrid"></div>
+        <div style="margin-top: 28px; padding: 24px 28px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px;">Чтобы посмотреть ещё работы — перейдите в группу ВК</h3>
+              <p style="font-size: 14px; color: var(--muted);">Все свежие фотоотчёты, видео со сдач объектов и новые проекты мы регулярно выкладываем в нашем сообществе ВКонтакте.</p>
+            </div>
+            <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener" class="btn btn-vk">Перейти в группу ВК</a>
+          </div>
+        </div>
+
+        <div class="vk-feed-box" id="vkFeedPane">
+          <div class="vk-feed-head">
+            <div>
+              <h3 style="font-size:20px; font-weight:800;">Стена сообщества «Отопи Дом 73»</h3>
+              <p style="font-size:14px; color:var(--muted);">Свежие фотоотчёты и видео со сдач объектов напрямую из ВКонтакте.</p>
+            </div>
+            <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener" class="btn btn-vk btn-sm">Открыть группу ВК</a>
+          </div>
+          <div id="vk_groups_widget"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section id="process">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Порядок работы</div>
+            <h2 class="section-title">Как проходит запись и монтаж</h2>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card reveal">
+            <div class="step-num">01</div>
+            <h3>Заявка и задача</h3>
+            <p>Опишите, что нужно сделать и в каком районе находится объект — заявка уходит напрямую администратору.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-num">02</div>
+            <h3>Удобная связь</h3>
+            <p>Связываемся с вами ВКонтакте или по телефону, уточняем детали и согласуем время выезда.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-num">03</div>
+            <h3>Расчёт и договорная смета</h3>
+            <p>Подбираем материалы, согласовываем схему монтажа и фиксируем договорную стоимость под ваш объект.</p>
+          </div>
+          <div class="step-card reveal">
+            <div class="step-num">04</div>
+            <h3>Монтаж и сдача</h3>
+            <p>Выполняем аккуратную сборку, проводим опрессовку, проверяем работу всех контуров и сдаём объект.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking">
+      <div class="container">
+        <div class="booking-wrap reveal">
+          <div class="booking-info">
+            <div>
+              <div class="section-kicker">Запись к мастеру</div>
+              <h2 class="section-title">Оставьте заявку на расчёт</h2>
+              <p class="section-lead" style="margin-top:10px;">
+                Напишите своими словами, какая работа планируется — все услуги индивидуальны. Запись приходит администратору группы «Отопи Дом 73».
+              </p>
+
+              <div class="booking-points">
+                <div class="booking-point">
+                  <span class="point-dot">✓</span>
+                  <span>Все работы выполняются по предварительной записи</span>
+                </div>
+                <div class="booking-point">
+                  <span class="point-dot">✓</span>
+                  <span>Стоимость услуги договорная — индивидуально под ваш объект</span>
+                </div>
+                <div class="booking-point">
+                  <span class="point-dot">✓</span>
+                  <span>Отвечаем в удобном для вас формате: ВКонтакте или по телефону / СМС</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="direct-box" id="contacts">
+              <div class="direct-row">
+                <span>Группа ВКонтакте</span>
+                <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener">vk.ru/otopi.dom73</a>
+              </div>
+              <div class="direct-row">
+                <span>Написать мастеру в ВК</span>
+                <a href="https://vk.ru/write120962122" target="_blank" rel="noopener">vk.ru/id120962122</a>
+              </div>
+              <div class="direct-row">
+                <span>Телефон / СМС</span>
+                <a href="tel:+79279879245">+7 927 987-92-45</a>
+              </div>
+              <div class="direct-row">
+                <span>Почта</span>
+                <a href="mailto:otopi.dom73@yandex.ru">otopi.dom73@yandex.ru</a>
+              </div>
+            </div>
+          </div>
+
+          <form class="booking-form" id="bookingForm" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="clientName">Ваше имя *</label>
+                <input type="text" id="clientName" name="name" placeholder="Например, Алексей" required />
+              </div>
+              <div class="field">
+                <label for="clientPhone">Телефон *</label>
+                <input type="tel" id="clientPhone" name="phone" placeholder="+7 (___) ___-__-__" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="clientDistrict">Район или населённый пункт *</label>
+              <input type="text" id="clientDistrict" name="district" placeholder="Например, Заволжский район / Красный Яр / СНТ..." required />
+            </div>
+
+            <div class="field">
+              <label>Удобный способ связи *</label>
+              <div class="channel-group">
+                <label class="channel-option">
+                  <input type="radio" name="channel" value="ВКонтакте" checked />
+                  <span>ВКонтакте</span>
+                </label>
+                <label class="channel-option">
+                  <input type="radio" name="channel" value="Номер телефона" />
+                  <span>Номер телефона</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="clientTask">Опишите вашу задачу *</label>
+              <textarea id="clientTask" name="task" placeholder="Напишите, какие работы нужны: например, монтаж котельной и тёплого пола в частном доме, сборка узла ввода воды, установка конвекторов..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submitBtn" style="padding:15px 24px; font-size:15px;">
+              Отправить заявку администратору
+            </button>
+            <p class="form-note">
+              Все работы по записи. Стоимость услуги договорная и уточняется после обсуждения вашей задачи.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="images/avatar.jpg" alt="Отопи Дом 73" class="showcase-avatar" style="width:36px; height:36px;" />
+        <div>
+          <div style="font-weight:800; font-size:14px;">Отопи Дом 73</div>
+          <div style="font-size:12px; color:var(--muted);">Отопление • Тёплый пол • Водоснабжение • Ульяновск</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#services">Направления</a>
+        <a href="#portfolio">Портфолио</a>
+        <a href="#booking">Запись</a>
+        <a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener">Группа ВК</a>
+        <a href="https://vk.ru/write120962122" target="_blank" rel="noopener">Написать в ВК</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="modal-card lightbox-card">
+      <button class="modal-close" id="closeLightbox" aria-label="Закрыть">&times;</button>
+      <div class="lightbox-img-wrap">
+        <img id="lbImage" src="" alt="" />
+      </div>
+      <div class="lightbox-info">
+        <div>
+          <div class="section-kicker" id="lbCategory"></div>
+          <h3 id="lbTitle" style="font-size:21px; font-weight:800; margin-bottom:10px; line-height:1.25;"></h3>
+          <p id="lbDesc" style="font-size:14px; color:var(--muted);"></p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <a id="lbVkLink" href="#" target="_blank" rel="noopener" class="btn btn-vk">Открыть пост в ВК</a>
+          <button type="button" id="lbBookBtn" class="btn btn-primary">Записаться на похожую работу</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Confirmation / VK Forward Modal -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="closeBookingModal" aria-label="Закрыть">&times;</button>
+      <div class="section-kicker" id="bmKicker">Шаг 1 из 2</div>
+      <h3 id="bmTitle" style="font-size:22px; font-weight:800; margin-bottom:8px;">Скопируйте заявку и отправьте в ВК</h3>
+      <p id="bmSub" style="font-size:14px; color:var(--muted);">
+        Сначала нажмите «1. Скопировать заявку», затем откройте личку ВКонтакте, вставьте текст и отправьте сообщение.
+      </p>
+      <div class="payload-preview" id="bmPayload"></div>
+      <p id="bmWaitNote" style="font-size:13.5px; font-weight:700; color:#8BE4FF; margin:-4px 0 16px;">
+        После отправки заявки с вами свяжутся, ожидайте.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;" id="bmActions">
+        <button type="button" class="btn btn-primary" id="copyPayloadBtn" style="flex:1;">1. Скопировать заявку</button>
+        <a href="https://vk.ru/write120962122" target="_blank" rel="noopener" id="openActionBtn" class="btn btn-secondary" style="flex:1; pointer-events:none; opacity:0.45;" aria-disabled="true">2. Открыть личку в ВК</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       НАСТРОЙКИ ОТПРАВКИ ЗАЯВКИ (ВКОНТАКТЕ ИЛИ СМС НА НОМЕР ТЕЛЕФОНА)
+       Строгий 2-шаговый режим: сначала клиент копирует заявку, после чего
+       открывается кнопка перехода в личку ВК или отправки СМС с заявкой.
+       ===================================================================== */
+    const BOT_CONFIG = {
+      directVkUrl: 'https://vk.ru/write120962122',
+      smsPhone: '+79279879245',
+      smsPhoneDisplay: '+7 927 987-92-45'
+    };
+
+    const SERVICES = [
+      {
+        title: 'Отопление под ключ',
+        cat: 'heat',
+        catLabel: 'Тепло',
+        icon: 'fire',
+        desc: 'Проектирование и монтаж систем отопления для частных домов, дач и коммерческих помещений с балансировкой и опрессовкой.'
+      },
+      {
+        title: 'Водяной тёплый пол',
+        cat: 'heat',
+        catLabel: 'Тепло',
+        icon: 'fire',
+        desc: 'Подготовка теплоизоляции, укладка трубы PEX-a с расчётным шагом, монтаж коллекторного узла и проверка системы под давлением.'
+      },
+      {
+        title: 'Обвязка котельных',
+        cat: 'eng',
+        catLabel: 'Инженерия',
+        icon: 'fire',
+        desc: 'Установка настенных и напольных котлов, аккуратная обвязка трубами из нержавеющей стали на пресс-фитингах, расширительные баки и автоматика.'
+      },
+      {
+        title: 'Водоснабжение и узлы ввода',
+        cat: 'water',
+        catLabel: 'Вода',
+        icon: 'water',
+        desc: 'Сборка коллекторных узлов ХВС/ГВС, установка редукторов давления, магистральных фильтров и систем защиты от протечек Neptun.'
+      },
+      {
+        title: 'Радиаторы и конвекторы',
+        cat: 'heat',
+        catLabel: 'Тепло',
+        icon: 'fire',
+        desc: 'Монтаж радиаторов отопления и скрытых внутрипольных конвекторов вдоль панорамных окон для надёжной тепловой завесы.'
+      },
+      {
+        title: 'Сантехника и инсталляции',
+        cat: 'water',
+        catLabel: 'Вода',
+        icon: 'water',
+        desc: 'Установка инсталляций (TECE и др.), водонагревателей, бойлеров косвенного нагрева и комплексная разводка санузлов.'
+      }
+    ];
+
+    const PORTFOLIO_WORKS = [
+      {
+        id: 1,
+        num: 'Работа 01',
+        cat: 'boiler',
+        catLabel: 'Котельная',
+        title: 'Верхняя Терраса — обвязка газового котла BAXI',
+        desc: 'Полностью переделанный монтаж: обвязка котла BAXI трубами из нержавеющей стали на пресс-фитингах, отопление, водоснабжение ГВС/ХВС и канализация.',
+        img: 'images/work-01.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_188',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 2,
+        num: 'Работа 02',
+        cat: 'floor',
+        catLabel: 'Тёплый пол',
+        title: 'СНТ «Полянка» — монтаж водяного тёплого пола',
+        desc: 'Укладка контуров водяного тёплого пола трубой PEX-a по теплоизоляционной разметке RTP с выдержанным шагом для равномерного прогрева.',
+        img: 'images/work-02.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_177',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 3,
+        num: 'Работа 03',
+        cat: 'water',
+        catLabel: 'Водоснабжение',
+        title: 'пр-т Авиастроителей, 22 — узел ввода воды с Neptun',
+        desc: 'Сборка коллекторного узла ХВС/ГВС из нержавеющей стали на рифлёной панели: манометр, редуктор давления, счётчик, защита от протечек Neptun и инсталляция.',
+        img: 'images/work-03.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_158',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 4,
+        num: 'Работа 04',
+        cat: 'floor',
+        catLabel: 'Тёплый пол',
+        title: 'с. Скугареевка — водяной тёплый пол (Valtec)',
+        desc: 'Укладка контуров водяного тёплого пола на фольгированную подложку Valtec с теплоизоляцией Технониколь XPS по периметру.',
+        img: 'images/work-04.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_179',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 5,
+        num: 'Работа 05',
+        cat: 'water',
+        catLabel: 'Водоснабжение',
+        title: 'пр-т Защитников Отечества — комплексный санузел',
+        desc: 'Разводка ГВС/ХВС нержавейкой, водонагреватель Ballu, расширительный бак, приводы защиты от протечек Neptun, инсталляция TECE и тёплый пол Valtec.',
+        img: 'images/work-05.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_162',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 6,
+        num: 'Работа 06',
+        cat: 'boiler',
+        catLabel: 'Котельная',
+        title: 'Тёплый пол и котельная в бане / деревянном срубе',
+        desc: 'Монтаж настенного котла, обвязка из нержавеющей стали, распределительный коллектор и укладка тёплого пола в помещении из бревна.',
+        img: 'images/work-06.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_156',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 7,
+        num: 'Работа 07',
+        cat: 'boiler',
+        catLabel: 'Котельная',
+        title: 'ул. Архитекторов — котельная BAXI и коллектор Valtec',
+        desc: 'Сборка компактной котельной с настенным котлом BAXI, расширительным баком, пресс-трубами из нержавеющей стали и 7-контурным коллектором Valtec.',
+        img: 'images/work-07.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_165',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 8,
+        num: 'Работа 08',
+        cat: 'heating',
+        catLabel: 'Отопление',
+        title: 'Монтаж внутрипольного конвектора у панорамных окон',
+        desc: 'Скрытая установка внутрипольного конвектора вровень со стяжкой перед панорамным остеклением — эффективная тепловая завеса без перекрытия обзора.',
+        img: 'images/work-08.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_125',
+        vkLabel: 'Пост в ВК'
+      },
+      {
+        id: 9,
+        num: 'Работа 09',
+        cat: 'water',
+        catLabel: 'Водоснабжение',
+        title: 'ул. Ленина — узел ввода воды, фильтр Гейзер и TECE',
+        desc: 'Сборка узла водоснабжения ГВС/ХВС на металлической панели с магистральным фильтром Гейзер Премьер, коллекторами в теплоизоляции и рамой инсталляции TECE.',
+        img: 'images/work-09.jpg',
+        vkUrl: 'https://vk.ru/wall-224172565_178',
+        vkLabel: 'Пост в ВК'
+      }
+    ];
+
+    /* Render Services */
+    const servicesGrid = document.getElementById('servicesGrid');
+    function renderServices(filter = 'all') {
+      const items = filter === 'all' ? SERVICES : SERVICES.filter(s => s.cat === filter);
+      servicesGrid.innerHTML = items.map(s => `
+        <article class="service-card">
+          <div>
+            <div class="service-top">
+              <div class="service-icon ${s.icon === 'water' ? 'water' : ''}">
+                ${s.icon === 'water'
+                  ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+                  : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2c2.5 3.2 6 6.2 6 11a6 6 0 1 1-12 0c0-2.8 1.5-5.2 3.2-7.1 0 1.8 1 3.1 2.2 3.1C11.4 6.5 11.4 4 12 2z"/></svg>'}
+              </div>
+              <span class="service-cat">${s.catLabel}</span>
+            </div>
+            <h3>${s.title}</h3>
+            <p>${s.desc}</p>
+          </div>
+          <div class="service-foot">
+            <div class="service-terms">
+              По записи
+              <span>Стоимость договорная</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goToBooking('${s.title}')">Записаться</button>
+          </div>
+        </article>
+      `).join('');
+    }
+    renderServices();
+
+    document.getElementById('serviceFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('#serviceFilters .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderServices(btn.dataset.filter);
+    });
+
+    /* Render Portfolio */
+    const portfolioGrid = document.getElementById('portfolioGrid');
+    function renderPortfolio(cat = 'all') {
+      const items = cat === 'all' ? PORTFOLIO_WORKS : PORTFOLIO_WORKS.filter(w => w.cat === cat);
+      portfolioGrid.innerHTML = items.map(w => {
+        if (w.isVideo) {
+          return `
+            <article class="work-card">
+              <a href="${w.vkUrl}" target="_blank" rel="noopener" class="work-video-cover">
+                <span class="work-num">${w.num}</span>
+                <span class="work-badge">${w.catLabel}</span>
+                <div class="video-play-btn" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                </div>
+                <div class="video-cover-label">Видео со сдачей объекта в ВК</div>
+                <div class="video-cover-sub">Красный Яр • Открыть ролик ВКонтакте</div>
+              </a>
+              <div class="work-body">
+                <h3>${w.title}</h3>
+                <p>${w.desc}</p>
+                <div class="work-actions">
+                  <a href="${w.vkUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex:1;">Смотреть видео в ВК</a>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="goToBooking('${w.title}')">Записаться</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+        return `
+          <article class="work-card">
+            <div class="work-media" onclick="openLightboxById(${w.id})">
+              <img src="${w.img}" alt="${w.title}" loading="lazy" />
+              <span class="work-num">${w.num}</span>
+              <span class="work-badge">${w.catLabel}</span>
+              <span class="work-zoom" title="Открыть фото">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </span>
+            </div>
+            <div class="work-body">
+              <h3>${w.title}</h3>
+              <p>${w.desc}</p>
+              <div class="work-actions">
+                <a href="${w.vkUrl}" target="_blank" rel="noopener" class="btn btn-vk btn-sm">${w.vkLabel}</a>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openLightboxById(${w.id})">Подробнее</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+    renderPortfolio();
+
+    document.getElementById('portfolioFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('#portfolioFilters .pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderPortfolio(btn.dataset.cat);
+    });
+
+    /* Portfolio Mode Switcher (10 Works / Live VK Widget) */
+    let vkWidgetLoaded = false;
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.mode;
+        const worksPane = document.getElementById('portfolioWorksPane');
+        const vkPane = document.getElementById('vkFeedPane');
+        if (mode === 'works') {
+          worksPane.style.display = 'block';
+          vkPane.classList.remove('active');
+        } else {
+          worksPane.style.display = 'none';
+          vkPane.classList.add('active');
+          loadVkWidget();
+        }
+      });
+    });
+
+    function loadVkWidget() {
+      if (vkWidgetLoaded) return;
+      vkWidgetLoaded = true;
+      const box = document.getElementById('vk_groups_widget');
+      const s = document.createElement('script');
+      s.src = 'https://vk.com/js/api/openapi.js?169';
+      s.async = true;
+      s.onload = () => {
+        if (window.VK && VK.Widgets) {
+          VK.Widgets.Group('vk_groups_widget', {
+            mode: 4,
+            wide: 1,
+            width: 'auto',
+            height: 540,
+            color1: '151D28',
+            color2: 'F3F6FA',
+            color3: '2EC4FF'
+          }, 224172565);
+        }
+      };
+      s.onerror = () => {
+        box.innerHTML = '<div style="text-align:center; padding:40px 16px; color:var(--muted);">Не удалось загрузить встроенный виджет ВК. <br><br><a href="https://vk.ru/otopi.dom73" target="_blank" rel="noopener" class="btn btn-vk">Открыть ленту напрямую в ВК</a></div>';
+      };
+      document.body.appendChild(s);
+    }
+
+    /* Lightbox */
+    const lbModal = document.getElementById('lightboxModal');
+    let currentLbWork = null;
+    function openLightboxById(id) {
+      const work = PORTFOLIO_WORKS.find(w => w.id === id);
+      if (!work || !work.img) return;
+      currentLbWork = work;
+      document.getElementById('lbImage').src = work.img;
+      document.getElementById('lbImage').alt = work.title;
+      document.getElementById('lbCategory').textContent = `${work.num} • ${work.catLabel}`;
+      document.getElementById('lbTitle').textContent = work.title;
+      document.getElementById('lbDesc').textContent = work.desc;
+      const vkLink = document.getElementById('lbVkLink');
+      vkLink.href = work.vkUrl;
+      vkLink.textContent = work.vkLabel === 'Пост в ВК' ? 'Открыть пост в ВК' : 'Открыть группу ВК';
+      lbModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    window.openLightboxById = openLightboxById;
+
+    function closeLightbox() {
+      lbModal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+    lbModal.addEventListener('click', e => { if (e.target === lbModal) closeLightbox(); });
+    document.getElementById('lbBookBtn').addEventListener('click', () => {
+      const t = currentLbWork ? currentLbWork.title : '';
+      closeLightbox();
+      goToBooking(t);
+    });
+
+    /* Scroll to Booking & gently prefill task only if empty */
+    function goToBooking(hint) {
+      const taskEl = document.getElementById('clientTask');
+      if (hint && !taskEl.value.trim()) {
+        taskEl.value = `Интересует: ${hint}. `;
+      }
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => taskEl.focus(), 450);
+    }
+    window.goToBooking = goToBooking;
+
+    /* Mobile Menu */
+    const burgerBtn = document.getElementById('burgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    burgerBtn.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+    /* Booking Form Submission (Strict 2-step: Copy first, then VK or SMS) */
+    const bookingModal = document.getElementById('bookingModal');
+    const bmPayload = document.getElementById('bmPayload');
+    const bmWaitNote = document.getElementById('bmWaitNote');
+    const copyPayloadBtn = document.getElementById('copyPayloadBtn');
+    const openActionBtn = document.getElementById('openActionBtn');
+    let lastFormattedText = '';
+
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop|Mobile/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+    }
+
+    function buildSmsUrl(phone, text) {
+      const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent);
+      const sep = isIOS ? '&body=' : '?body=';
+      return `sms:${phone}${sep}${encodeURIComponent(text)}`;
+    }
+
+    document.getElementById('closeBookingModal').addEventListener('click', () => {
+      bookingModal.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+    bookingModal.addEventListener('click', e => {
+      if (e.target === bookingModal) {
+        bookingModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+
+    copyPayloadBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastFormattedText);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = lastFormattedText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      copyPayloadBtn.textContent = '1. Скопировано ✓';
+      copyPayloadBtn.className = 'btn btn-secondary';
+      openActionBtn.style.pointerEvents = 'auto';
+      openActionBtn.style.opacity = '1';
+      openActionBtn.removeAttribute('aria-disabled');
+      openActionBtn.className = 'btn btn-primary';
+      document.getElementById('bmKicker').textContent = 'Шаг 2 из 2 ✓';
+    });
+
+    openActionBtn.addEventListener('click', () => {
+      bmWaitNote.textContent = 'Отправьте сообщение — с вами свяжутся, ожидайте.';
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+      const district = document.getElementById('clientDistrict').value.trim();
+      const task = document.getElementById('clientTask').value.trim();
+      const channel = document.querySelector('input[name="channel"]:checked')?.value || 'ВКонтакте';
+
+      if (!name || !phone || !district || !task) {
+        alert('Пожалуйста, заполните все обязательные поля: имя, телефон, район и описание задачи.');
+        return;
+      }
+
+      lastFormattedText =
+`Новая заявка с сайта «Отопи Дом 73»
+Имя: ${name}
+Телефон: ${phone}
+Район / объект: ${district}
+Удобный способ связи: ${channel}
+Задача: ${task}`;
+
+      // Сброс кнопок в строгое двухшаговое состояние
+      copyPayloadBtn.textContent = '1. Скопировать заявку';
+      copyPayloadBtn.className = 'btn btn-primary';
+      openActionBtn.style.pointerEvents = 'none';
+      openActionBtn.style.opacity = '0.45';
+      openActionBtn.setAttribute('aria-disabled', 'true');
+      openActionBtn.className = 'btn btn-secondary';
+
+      const bmKicker = document.getElementById('bmKicker');
+      const bmTitle = document.getElementById('bmTitle');
+      const bmSub = document.getElementById('bmSub');
+
+      bmKicker.textContent = 'Шаг 1 из 2';
+      bmPayload.textContent = lastFormattedText;
+
+      if (channel === 'Номер телефона') {
+        const smsHref = buildSmsUrl(BOT_CONFIG.smsPhone, lastFormattedText);
+        openActionBtn.href = smsHref;
+        openActionBtn.removeAttribute('target');
+        openActionBtn.removeAttribute('rel');
+
+        if (isMobileDevice()) {
+          bmTitle.textContent = 'Скопируйте заявку и отправьте СМС';
+          bmSub.textContent = `Сначала нажмите «1. Скопировать заявку», затем нажмите «2. Отправить СМС» — откроется сообщение на номер ${BOT_CONFIG.smsPhoneDisplay} с вашей заявкой (если поле окажется пустым, просто нажмите «Вставить»).`;
+          openActionBtn.textContent = '2. Отправить СМС';
+        } else {
+          bmTitle.textContent = 'Скопируйте заявку и отправьте СМС с телефона';
+          bmSub.textContent = `Сначала нажмите «1. Скопировать заявку», затем отправьте СМС с текстом заявки на номер ${BOT_CONFIG.smsPhoneDisplay} с вашего телефона.`;
+          openActionBtn.textContent = `2. Отправить СМС (${BOT_CONFIG.smsPhoneDisplay})`;
+        }
+        bmWaitNote.textContent = 'После отправки СМС с вами свяжутся, ожидайте.';
+      } else {
+        bmTitle.textContent = 'Скопируйте заявку и отправьте в ВК';
+        bmSub.textContent = 'Сначала нажмите «1. Скопировать заявку», затем нажмите «2. Открыть личку в ВК», вставьте текст и отправьте сообщение.';
+        bmWaitNote.textContent = 'После отправки заявки с вами свяжутся, ожидайте.';
+        openActionBtn.textContent = '2. Открыть личку в ВК';
+        openActionBtn.href = BOT_CONFIG.directVkUrl;
+        openActionBtn.target = '_blank';
+        openActionBtn.rel = 'noopener';
+      }
+
+      bookingModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    /* Escape closes modals */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        bookingModal.classList.remove('open');
+        mobileMenu.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+
+    /* Scroll Reveal */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* Subtle Thermal & Water Particles Background */
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    function initCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      const count = Math.min(44, Math.floor(W / 32));
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2 + 0.9,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -(Math.random() * 0.35 + 0.12),
+        color: i % 2 === 0 ? 'rgba(255, 107, 43, 0.55)' : 'rgba(46, 196, 255, 0.5)'
+      }));
+    }
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    }
+    initCanvas();
+    tick();
+    window.addEventListener('resize', initCanvas);
+  </script>
+</body>
+</html>
